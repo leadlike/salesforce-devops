@@ -19,7 +19,7 @@ private class SecurityAssertTest {
         try {
             SecurityAssert.assertObjectPermissions(user, Profile.SObjectType, true, true, false, false);
             Assert.fail('Profile cannot be created by a standard user.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('Profile create permission'), e.getMessage());
         }
     }
@@ -47,7 +47,7 @@ private class SecurityAssertTest {
         try {
             SecurityAssert.assertUserModeQueryBlocked(user, 'SELECT Id FROM User WHERE Id = \'' + user.Id + '\'');
             Assert.fail('A permitted query must not be reported as blocked.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('should have been blocked'), e.getMessage());
         }
     }
@@ -67,7 +67,7 @@ private class SecurityAssertTest {
         try {
             SecurityAssert.assertVisibleRecordIds(viewer, 'User', new Set<Id>{ viewer.Id }, new Set<Id>());
             Assert.fail('The user can see their own record, so an empty expectation must fail.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('differ from what sharing should allow'), e.getMessage());
         }
     }

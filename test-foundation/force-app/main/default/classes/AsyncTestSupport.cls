@@ -31,11 +31,11 @@ public class AsyncTestSupport {
      * the second chunk would silently never run and the test would pass on partial work.
      */
     public static AsyncApexJob executeBatch(Database.Batchable<SObject> batch, Integer scopeSize, Integer recordCount) {
-        Assert.isTrue(
+        TestCheck.isTrue(
             scopeSize <= MAX_TEST_BATCH_SCOPE,
             'Scope ' + scopeSize + ' exceeds the 200-record limit of one test chunk.'
         );
-        Assert.isTrue(
+        TestCheck.isTrue(
             recordCount <= scopeSize,
             recordCount + ' records need more than one chunk of ' + scopeSize + '; a test only runs one chunk. Split the assertion per chunk.'
         );
@@ -64,8 +64,8 @@ public class AsyncTestSupport {
 
     /** Asserts the job finished cleanly; the message carries the platform's own status detail. */
     public static void assertCompleted(AsyncApexJob job) {
-        Assert.areEqual('Completed', job.Status, 'Async job ended as ' + job.Status + ': ' + job.ExtendedStatus);
-        Assert.areEqual(0, job.NumberOfErrors, 'Async job reported errors: ' + job.ExtendedStatus);
+        TestCheck.areEqual('Completed', job.Status, 'Async job ended as ' + job.Status + ': ' + job.ExtendedStatus);
+        TestCheck.areEqual(0, job.NumberOfErrors, 'Async job reported errors: ' + job.ExtendedStatus);
     }
 
     private static AsyncApexJob jobFor(Id jobId) {

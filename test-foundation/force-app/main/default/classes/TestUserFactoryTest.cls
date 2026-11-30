@@ -26,8 +26,7 @@ private class TestUserFactoryTest {
         User created = TestUserFactory.createUser(TestUserFactory.anyStandardProfileName(), null);
 
         // Business record created in the same test transaction: must not throw MIXED_DML_OPERATION.
-        Account record = new Account(Name = 'Mixed DML probe');
-        insert record;
+        Account record = TestDataFactory.account(null, true);
 
         Assert.isNotNull(created.Id);
         Assert.isNotNull(record.Id);

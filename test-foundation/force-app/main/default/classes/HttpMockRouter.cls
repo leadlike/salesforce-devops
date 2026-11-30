@@ -162,7 +162,7 @@ public class HttpMockRouter implements HttpCalloutMock {
     }
 
     public void assertNoUnmatched() {
-        Assert.isTrue(unmatched.isEmpty(), 'Callouts without a mock route: ' + String.join(unmatched, ', '));
+        TestCheck.isTrue(unmatched.isEmpty(), 'Callouts without a mock route: ' + String.join(unmatched, ', '));
     }
 
     // --------------------------------------------------------------- Internals

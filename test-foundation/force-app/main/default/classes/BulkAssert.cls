@@ -77,12 +77,12 @@ public class BulkAssert {
             soql += ' WHERE ' + whereClause;
         }
         Integer actual = Database.countQuery(soql);
-        Assert.areEqual(expected, actual, 'Unexpected row count for: ' + soql);
+        TestCheck.areEqual(expected, actual, 'Unexpected row count for: ' + soql);
     }
 
     /** Every record must have the same value in the given field: the outcome applied to the whole batch. */
     public static void assertAllFieldEquals(List<SObject> records, String fieldName, Object expected) {
-        Assert.isFalse(records.isEmpty(), 'No records to check: an empty batch proves nothing.');
+        TestCheck.isFalse(records.isEmpty(), 'No records to check: an empty batch proves nothing.');
         List<String> offenders = new List<String>();
         for (Integer i = 0; i < records.size(); i++) {
             Object actual = records[i].get(fieldName);
@@ -90,7 +90,7 @@ public class BulkAssert {
                 offenders.add('#' + i + '=' + actual);
             }
         }
-        Assert.isTrue(
+        TestCheck.isTrue(
             offenders.isEmpty(),
             fieldName + ' expected ' + expected + ' on all ' + records.size() + ' records; differing: '
                 + String.join(offenders.size() > 10 ? slice(offenders, 10) : offenders, ', ')
@@ -99,7 +99,7 @@ public class BulkAssert {
 
     private static void check(String label, Integer used, Integer allowed) {
         if (allowed != null) {
-            Assert.isTrue(used <= allowed, label + ' used ' + used + ' but the budget is ' + allowed + '. Likely a query/DML inside a loop.');
+            TestCheck.isTrue(used <= allowed, label + ' used ' + used + ' but the budget is ' + allowed + '. Likely a query/DML inside a loop.');
         }
     }
 

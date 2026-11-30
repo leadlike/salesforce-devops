@@ -3,9 +3,11 @@
  *
  * Design rules
  *  - Never relies on existing org data (no SeeAllData, no hard-coded Ids).
- *  - Only the fields that are required by the standard object are populated by default.
- *    Anything an org adds (validation rules, required custom fields, record types) is supplied
- *    through `overrides`, so the factory never has to be edited when the org changes.
+ *  - Fields the object itself requires are populated by default, and so is every other field the org
+ *    makes mandatory (required custom field, required at the object level) when its type can be
+ *    filled safely: text, picklist (first active value), number, date, email, url, phone. Lookups,
+ *    validation rules, duplicate rules and record types cannot be guessed: supply those through
+ *    `overrides`. Overrides always win over the generated defaults.
  *  - Overrides are applied to every record. A String value may contain the token {n}, which is
  *    replaced by the 1-based record index so values stay unique inside one batch.
  *  - Records are built in memory unless `doInsert` is true. Insert failures are rethrown as a
@@ -29,7 +31,7 @@ public class TestDataFactory {
         List<Account> records = new List<Account>();
         for (Integer i = 1; i <= count; i++) {
             Account record = new Account(Name = 'TF Account ' + nextSequence());
-            records.add((Account) applyOverrides(record, overrides, i));
+            records.add((Account) applyOverrides(fillRequiredFields(record), overrides, i));
         }
         return (List<Account>) finish(records, doInsert);
     }
@@ -49,7 +51,7 @@ public class TestDataFactory {
             if (accountId != null) {
                 record.AccountId = accountId;
             }
-            records.add((Contact) applyOverrides(record, overrides, i));
+            records.add((Contact) applyOverrides(fillRequiredFields(record), overrides, i));
         }
         return (List<Contact>) finish(records, doInsert);
     }
@@ -61,7 +63,7 @@ public class TestDataFactory {
         for (Integer i = 1; i <= count; i++) {
             Integer n = nextSequence();
             Lead record = new Lead(LastName = 'TF Lead ' + n, Company = 'TF Company ' + n, Email = 'tf.lead.' + n + '@example.com');
-            records.add((Lead) applyOverrides(record, overrides, i));
+            records.add((Lead) applyOverrides(fillRequiredFields(record), overrides, i));
         }
         return (List<Lead>) finish(records, doInsert);
     }
@@ -84,7 +86,7 @@ public class TestDataFactory {
             if (accountId != null) {
                 record.AccountId = accountId;
             }
-            records.add((Opportunity) applyOverrides(record, overrides, i));
+            records.add((Opportunity) applyOverrides(fillRequiredFields(record), overrides, i));
         }
         return (List<Opportunity>) finish(records, doInsert);
     }
@@ -101,7 +103,7 @@ public class TestDataFactory {
             if (contactId != null) {
                 record.ContactId = contactId;
             }
-            records.add((Case) applyOverrides(record, overrides, i));
+            records.add((Case) applyOverrides(fillRequiredFields(record), overrides, i));
         }
         return (List<Case>) finish(records, doInsert);
     }
@@ -122,6 +124,80 @@ public class TestDataFactory {
     }
 
     // -------------------------------------------------------------- Internals
+
+    private static final Map<String, List<Schema.SObjectField>> REQUIRED_FIELDS = new Map<String, List<Schema.SObjectField>>();
+
+    /**
+     * Fills every field that the org requires on create and that the record has not set yet.
+     * "Required" means createable, not nillable and not defaulted by the platform. Lookups and
+     * unsupported types are skipped, so an insert can still fail; the error then names the field.
+     */
+    public static SObject fillRequiredFields(SObject record) {
+        for (Schema.SObjectField field : requiredFields(record.getSObjectType())) {
+            Schema.DescribeFieldResult describe = field.getDescribe();
+            if (record.get(field) != null) {
+                continue;
+            }
+            Object value = defaultValue(describe);
+            if (value != null) {
+                record.put(field, value);
+            }
+        }
+        return record;
+    }
+
+    private static List<Schema.SObjectField> requiredFields(Schema.SObjectType objectType) {
+        String key = String.valueOf(objectType);
+        if (!REQUIRED_FIELDS.containsKey(key)) {
+            List<Schema.SObjectField> found = new List<Schema.SObjectField>();
+            for (Schema.SObjectField field : objectType.getDescribe().fields.getMap().values()) {
+                Schema.DescribeFieldResult describe = field.getDescribe();
+                if (describe.isCreateable() && !describe.isNillable() && !describe.isDefaultedOnCreate()) {
+                    found.add(field);
+                }
+            }
+            REQUIRED_FIELDS.put(key, found);
+        }
+        return REQUIRED_FIELDS.get(key);
+    }
+
+    private static Object defaultValue(Schema.DescribeFieldResult describe) {
+        Schema.DisplayType type = describe.getType();
+        if (type == Schema.DisplayType.STRING || type == Schema.DisplayType.TEXTAREA) {
+            String text = 'TF ' + describe.getName();
+            return text.length() > describe.getLength() ? text.substring(0, describe.getLength()) : text;
+        }
+        if (type == Schema.DisplayType.PICKLIST || type == Schema.DisplayType.MULTIPICKLIST) {
+            for (Schema.PicklistEntry entry : describe.getPicklistValues()) {
+                if (entry.isActive()) {
+                    return entry.getValue();
+                }
+            }
+            return null;
+        }
+        if (type == Schema.DisplayType.EMAIL) {
+            return 'tf.required@example.com';
+        }
+        if (type == Schema.DisplayType.URL) {
+            return 'https://example.com';
+        }
+        if (type == Schema.DisplayType.PHONE) {
+            return '555-0100';
+        }
+        if (type == Schema.DisplayType.INTEGER) {
+            return 1;
+        }
+        if (type == Schema.DisplayType.DOUBLE || type == Schema.DisplayType.CURRENCY || type == Schema.DisplayType.PERCENT) {
+            return 1;
+        }
+        if (type == Schema.DisplayType.DATE) {
+            return Date.today();
+        }
+        if (type == Schema.DisplayType.DATETIME) {
+            return Datetime.now();
+        }
+        return null;
+    }
 
     /** Applies overrides to one record. Exposed for tests of the factory itself. */
     public static SObject applyOverrides(SObject record, Map<String, Object> overrides, Integer index) {

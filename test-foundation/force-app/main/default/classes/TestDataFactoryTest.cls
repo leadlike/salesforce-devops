@@ -111,4 +111,13 @@ private class TestDataFactoryTest {
             Assert.isTrue(e.getMessage().contains('Definitely_Not_A_Record_Type'));
         }
     }
+
+    @IsTest
+    static void fillRequiredFieldsKeepsValuesAlreadySet() {
+        Account preset = new Account(Name = 'Keep me');
+
+        TestDataFactory.fillRequiredFields(preset);
+
+        Assert.areEqual('Keep me', preset.Name);
+    }
 }

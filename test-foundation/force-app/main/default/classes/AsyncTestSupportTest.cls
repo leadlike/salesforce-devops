@@ -83,7 +83,7 @@ private class AsyncTestSupportTest {
         try {
             AsyncTestSupport.executeBatch(new AsyncProbeBatch(PREFIX), 100, 150);
             Assert.fail('150 records cannot be processed in one chunk of 100.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('more than one chunk'), e.getMessage());
         }
     }
@@ -93,7 +93,7 @@ private class AsyncTestSupportTest {
         try {
             AsyncTestSupport.executeBatch(new AsyncProbeBatch(PREFIX), 201, 1);
             Assert.fail('A scope above 200 must be rejected.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('200-record limit'), e.getMessage());
         }
     }

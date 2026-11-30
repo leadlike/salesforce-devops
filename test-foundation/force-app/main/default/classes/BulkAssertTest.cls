@@ -22,7 +22,7 @@ private class BulkAssertTest {
         try {
             BulkAssert.assertWithin(before, new BulkAssert.Budget().maxDmlStatements(0));
             Assert.fail('One DML statement must breach a budget of zero.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('DML statements used'), e.getMessage());
         }
         Test.stopTest();
@@ -41,7 +41,7 @@ private class BulkAssertTest {
         try {
             BulkAssert.assertWithin(before, new BulkAssert.Budget().maxQueries(5));
             Assert.fail('Six queries must breach a budget of five.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('SOQL queries used 6'), e.getMessage());
         }
         Test.stopTest();
@@ -66,7 +66,7 @@ private class BulkAssertTest {
         try {
             BulkAssert.assertCount('Account', 'Name LIKE \'CountMismatch%\'', 3);
             Assert.fail('Expected 3 but 2 exist.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('Unexpected row count'), e.getMessage());
         }
     }
@@ -79,7 +79,7 @@ private class BulkAssertTest {
         try {
             BulkAssert.assertAllFieldEquals(records, 'Description', 'done');
             Assert.fail('One record deviates.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('#1=pending'), e.getMessage());
         }
     }
@@ -96,7 +96,7 @@ private class BulkAssertTest {
         try {
             BulkAssert.assertAllFieldEquals(new List<Account>(), 'Description', 'x');
             Assert.fail('An empty batch must not pass.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('empty batch'), e.getMessage());
         }
     }

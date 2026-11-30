@@ -130,7 +130,7 @@ private class HttpMockRouterTest {
         try {
             mock.assertNoUnmatched();
             Assert.fail('assertNoUnmatched must fail when a request had no route.');
-        } catch (AssertException e) {
+        } catch (TestCheckException e) {
             Assert.isTrue(e.getMessage().contains('/unknown'));
         }
     }

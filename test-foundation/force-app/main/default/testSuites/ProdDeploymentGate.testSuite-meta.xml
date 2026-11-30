@@ -4,6 +4,7 @@
     <testClassName>BulkAssertTest</testClassName>
     <testClassName>HttpMockRouterTest</testClassName>
     <testClassName>SecurityAssertTest</testClassName>
+    <testClassName>TestCheckTest</testClassName>
     <testClassName>TestDataFactoryTest</testClassName>
     <testClassName>TestUserFactoryTest</testClassName>
 </ApexTestSuite>

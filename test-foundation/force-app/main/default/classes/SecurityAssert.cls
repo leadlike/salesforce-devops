@@ -29,18 +29,18 @@ public class SecurityAssert {
             // Describe inside runAs: the permissions reported belong to the running user.
             Schema.DescribeSObjectResult describe = objectType.getDescribe();
             String name = String.valueOf(objectType);
-            Assert.areEqual(canCreate, describe.isCreateable(), name + ' create permission');
-            Assert.areEqual(canRead, describe.isAccessible(), name + ' read permission');
-            Assert.areEqual(canUpdate, describe.isUpdateable(), name + ' update permission');
-            Assert.areEqual(canDelete, describe.isDeletable(), name + ' delete permission');
+            TestCheck.areEqual(canCreate, describe.isCreateable(), name + ' create permission');
+            TestCheck.areEqual(canRead, describe.isAccessible(), name + ' read permission');
+            TestCheck.areEqual(canUpdate, describe.isUpdateable(), name + ' update permission');
+            TestCheck.areEqual(canDelete, describe.isDeletable(), name + ' delete permission');
         }
     }
 
     public static void assertFieldPermissions(User user, Schema.SObjectField field, Boolean canRead, Boolean canEdit) {
         System.runAs(user) {
             Schema.DescribeFieldResult describe = field.getDescribe();
-            Assert.areEqual(canRead, describe.isAccessible(), describe.getName() + ' read (FLS)');
-            Assert.areEqual(canEdit, describe.isUpdateable(), describe.getName() + ' edit (FLS)');
+            TestCheck.areEqual(canRead, describe.isAccessible(), describe.getName() + ' read (FLS)');
+            TestCheck.areEqual(canEdit, describe.isUpdateable(), describe.getName() + ' edit (FLS)');
         }
     }
 
@@ -54,7 +54,7 @@ public class SecurityAssert {
                 blocked = true;
             }
         }
-        Assert.isTrue(blocked, 'User-mode query should have been blocked for ' + user.Username + ': ' + soql);
+        TestCheck.isTrue(blocked, 'User-mode query should have been blocked for ' + user.Username + ': ' + soql);
     }
 
     public static void assertUserModeInsertBlocked(User user, SObject record) {
@@ -66,7 +66,7 @@ public class SecurityAssert {
                 blocked = true;
             }
         }
-        Assert.isTrue(blocked, 'User-mode insert should have been blocked for ' + user.Username + ' on ' + record.getSObjectType());
+        TestCheck.isTrue(blocked, 'User-mode insert should have been blocked for ' + user.Username + ' on ' + record.getSObjectType());
     }
 
     /**
@@ -81,6 +81,6 @@ public class SecurityAssert {
                 visible.add(record.Id);
             }
         }
-        Assert.areEqual(expectedVisible, visible, 'Visible ' + objectApiName + ' records differ from what sharing should allow.');
+        TestCheck.areEqual(expectedVisible, visible, 'Visible ' + objectApiName + ' records differ from what sharing should allow.');
     }
 }
