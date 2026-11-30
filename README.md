@@ -92,7 +92,7 @@ Each chapter reports independent kinds of verification instead of one label. Cha
 
 Both chapters therefore stay at `local-tested`.
 
-Separately, [`test-foundation/`](test-foundation/README.md) holds a reusable Apex/LWC test foundation and a `sf` CLI deployment gate. Its Node scripts (39 tests) and LWC Jest (7 tests) pass locally; its Apex classes only pass a syntax parse and Code Analyzer and have **not been compiled or run in any org**. See its [inventory](test-foundation/docs/INVENTORY.md). Reconciliation compares approved Federation IDs with a snapshot of users. It is **not** SSO validation.
+Separately, [`test-foundation/`](test-foundation/README.md) holds a reusable Apex/LWC test foundation and a `sf` CLI deployment gate. Its gate ran once against a single Developer Pro sandbox: 50 of 50 Apex tests and the LWC Jest tests passed, and Code Analyzer reported nothing of severity 1 or 2. That is one org on one date, not a verification for other orgs. See its [inventory](test-foundation/docs/INVENTORY.md). Reconciliation compares approved Federation IDs with a snapshot of users. It is **not** SSO validation.
 
 ## When not to build this yourself
 

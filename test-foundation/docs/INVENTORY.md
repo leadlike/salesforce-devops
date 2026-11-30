@@ -5,35 +5,56 @@ read. Nothing is described as validated unless it appears in the Verified sectio
 
 ## Verified (executed, results read)
 
+### In a Salesforce sandbox (one org, one run)
+
+Target: a Developer Pro sandbox of an Enterprise Edition org, run from its Agentforce Vibes IDE terminal
+(Salesforce CLI 2.158.7, Code Analyzer 5.16.0, Node 22.22, Java 21). Org Id confirmed against the expected value
+before any deployment. Branch commit `cf7b1c0`.
+
+| Item | Result |
+|------|--------|
+| Deployment of `force-app` (`--test-level NoTestRun`) | **Succeeded** |
+| Apex tests through the `ProdDeploymentGate` suite (7 classes) | **50 of 50 passed** |
+| Code Analyzer | 163 findings, **0 of severity 1 or 2** (nothing blocking) |
+| Governance report, with coverage from the run | 0 violations, 0 warnings. Little production code exists here, so coverage says little |
+| LWC Jest | **Passed** (exit code 0) |
+| Gate exit code | **0** |
+
+What the first runs found, and what changed because of it (real defects that offline checks could not see):
+
+| Finding | Cause | Fix |
+|---------|-------|-----|
+| 5 compile errors | A parameter named `pattern` hid `System.Pattern`; `@IsTest` on an exception class; a `Batchable` as an inner class; a SOQL filter on `Account.Description` | Corrected |
+| 9 of 46 first-run test failures | Negative tests caught `AssertException`, which Apex cannot catch | Helpers now throw `TestCheckException` |
+| 12 of 46 first-run test failures | The org makes a custom field required on Account (text/picklist type) and a custom lookup required on Opportunity | `TestDataFactory` fills required fields and creates required parents |
+| Jest suite failing in the gate | Jest collected a sample file under `scripts/test/fixtures` | `scripts/` is ignored by Jest |
+
+Assumptions confirmed by that run: a standard user cannot create `Profile` records, user creation consumed a license
+without error (4 were free), and no Mixed DML error occurs after user creation.
+
+### Offline (no org)
+
 | Item | Result | How |
 |------|--------|-----|
 | Node tests of discovery, governance, suite builder, org guard and gate (fake `sf`) | **39 of 39 passed** | `npm run test:scripts` (Node 22) |
-| LWC Jest, `tfMessageBanner` | **7 of 7 passed** | `npm run test:unit` |
-| Apex syntax of all 13 classes | **0 syntax errors** | `npm run check:apex` (open-source Apex grammar; syntax only) |
-| Code Analyzer on `force-app` | **0 findings of severity 1 or 2.** 142 findings in total: 32 of severity 3, 110 of severity 4 | `sf code-analyzer run` (code-analyzer 0.53.0, engines retire-js, eslint, pmd, cpd, regex) |
-| Code Analyzer exit behavior | Exit code 3 with `--severity-threshold 3` (findings at that level exist), 0 with `--severity-threshold 2` | Run twice, exit codes read |
-| Analyzer JSON shape expected by the parser | Parser accepted the real 145-violation output | `parseAnalyzer` on the real file |
-| `sf` flags used by the gate | `apex run test` (`--suite-names`, `--class-names`, `--test-level`, `--tests`, `--code-coverage`, `--result-format json`, `--output-dir`, `--wait`); `project deploy start` (`--test-level NoTestRun`); `project deploy validate` (`--test-level`, `--tests`, `--source-dir`, `--wait`, `--junit`, `--results-dir`); `code-analyzer run` (`--workspace`, `--config-file`, `--output-file`, `--severity-threshold`) | `--help` of Salesforce CLI 2.159.7 |
+| Apex syntax of all 17 classes | **0 syntax errors** | `npm run check:apex` (syntax only) |
+| `sf` flags used by the gate | Present in Salesforce CLI 2.159.7 | `--help` output |
 
-The Code Analyzer severity 3 and 4 findings were reviewed. Real findings (an unused variable, an empty block,
-an unintended SOQL in a loop) were fixed or marked as intentional. What remains is mostly `ApexDoc`,
+Code Analyzer findings of severity 3 and 4 were reviewed; what remains is mostly `ApexDoc`,
 `ApexUnitTestClassShouldHaveRunAs`, `AvoidBooleanMethodParameters` and `ExcessiveParameterList` (style), plus
-`ApexUnitTestClassShouldHaveAsserts` reported on tests that assert through the `BulkAssert` and `SecurityAssert`
-helpers, which that rule does not recognize. None blocks at the default threshold.
+`ApexUnitTestClassShouldHaveAsserts` on tests that assert through helper classes the rule does not recognize.
 
-## Implemented, not verified (needs a Salesforce org)
+## Implemented, not verified
 
-| Item | What is unknown until it runs |
-|------|-------------------------------|
-| All Apex helper classes and their tests | Compilation against the org, and every assertion |
-| `TestDataFactory` | Whether the org's validation rules, required fields and duplicate rules accept the default records |
-| `TestUserFactory`, `SecurityAssertTest` | License availability. The Salesforce license had no free seat when the Digital Wallet was last read |
-| `SecurityAssertTest` | The permissions of the `Profile` object and of `Profile.Name` for a standard user, assumed from platform behavior |
-| `AsyncTestSupportTest` | Whether an unhandled queueable exception is rethrown at `Test.stopTest()` or recorded as a failed job. The test accepts either |
-| `SecurityAssert` user-mode helpers | The exact exception type thrown for a user-mode violation (the helper catches any exception) |
-| Parsers of `sf apex run test` JSON | Written against the documented shape and tested on hand-written fixtures. Not checked against a real run |
-| `ProdDeploymentGate` deployment and execution | Never deployed |
-| Governance coverage rule | Evaluated only from a real run's coverage, which has not happened |
+| Item | What is unknown |
+|------|-----------------|
+| Any org other than the one above | The same tests may fail on an org with other required fields, validation rules, duplicate rules or record types. Supply those through `overrides` |
+| Required lookups that cannot be created | A parent with its own validation rule, a polymorphic lookup, or a lookup to the same object is left unset, and the insert error names it |
+| `SecurityAssert` user-mode helpers | The exact exception type for a user-mode violation (the helper catches any exception) |
+| Queueable failure behavior | Whether the platform rethrows at `Test.stopTest()` or records a failed job. The test accepts either |
+| `RunLocalTests` and `RunSpecifiedTests` paths of the gate | Only `--mode suite` was run against an org |
+| `sf project deploy validate` against another org | Never run; the template is not executed |
+| CI workflow `test-foundation-tests.yml` | Exists, has not run on GitHub |
 
 ## Templates (not executable)
 
@@ -56,9 +77,4 @@ Builder and retrieve it instead of editing the template by hand.
 
 ## Blocked
 
-| Item | Blocker, as last observed |
-|------|---------------------------|
-| Deploying and running anything in the Test Driven sandbox | The sandbox `testdriven` (Developer Pro) showed status **Processing** with Org Id **Pending** in Setup, with no "Log In" action. No Salesforce CLI alias exists for it, and the alias is not inferred from the display name |
-| Real coverage and real test results | Depends on the item above |
-| Running the gate end to end | Depends on the item above |
-| CI run of `test-foundation-tests.yml` | The workflow exists but has not run on GitHub |
+Nothing is blocked at the moment. Validation of a deployment into another org was not requested and not run.

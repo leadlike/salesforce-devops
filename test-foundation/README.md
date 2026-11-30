@@ -3,9 +3,9 @@
 A reusable Salesforce testing foundation: test helpers, non-deployable templates, governance checks
 and a repeatable deployment gate driven by the `sf` CLI.
 
-> **Status: `local-tested` for the Node and LWC parts, `concept` for the Apex parts.** The Apex classes
-> parse with the Apex grammar and pass Code Analyzer, but they have **not been compiled or executed in a
-> Salesforce org**. See [docs/INVENTORY.md](docs/INVENTORY.md) for exactly what was and was not verified.
+> **Status: executed once in one Salesforce sandbox.** In that run (Developer Pro sandbox, Enterprise Edition) the
+> gate deployed `force-app`, ran 50 Apex tests (50 passed) and LWC Jest (passed), and exited 0. It is one org on
+> one date, not proof for other orgs. See [docs/INVENTORY.md](docs/INVENTORY.md) for exactly what was and was not verified.
 
 Everything here is fictional and generic: no real org Ids, tenant URLs, users or secrets belong in this
 folder. The expected Org Id of the target sandbox goes in `config/gate.local.json`, which is git-ignored.
