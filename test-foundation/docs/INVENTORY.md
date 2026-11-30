@@ -52,7 +52,8 @@ Code Analyzer findings of severity 3 and 4 were reviewed; what remains is mostly
 | Required lookups that cannot be created | A parent with its own validation rule, a polymorphic lookup, or a lookup to the same object is left unset, and the insert error names it |
 | `SecurityAssert` user-mode helpers | The exact exception type for a user-mode violation (the helper catches any exception) |
 | Queueable failure behavior | Whether the platform rethrows at `Test.stopTest()` or records a failed job. The test accepts either |
-| `RunLocalTests` and `RunSpecifiedTests` paths of the gate | Only `--mode suite` was run against an org |
+| `RunSpecifiedTests` path of the gate | Not run against an org (only `--mode suite` and `--mode local` were) |
+| `--mode local` / `sf project deploy validate --test-level RunLocalTests` in one sandbox (2026-11-30) | Executed: 88 local tests ran, 77 passed, 11 failed, exit 1 (as designed). All 11 failures are pre-existing org tests (a welcome-mail flow hitting `NO_MASS_MAIL_PERMISSION`, and two assertion failures in an existing test class), none from this foundation. Org-wide coverage was 55% < 75%, so the validation reported `FailedValidationError`. The gate correctly blocks; the org's own tests/coverage need fixing before a prod deploy. |
 | `sf project deploy validate` against another org | Never run; the template is not executed |
 | CI workflow `test-foundation-tests.yml` | Runs the offline checks only (Node tests, Apex syntax parse, Jest) on one runner. Last run on this branch: success. It never touches an org |
 
