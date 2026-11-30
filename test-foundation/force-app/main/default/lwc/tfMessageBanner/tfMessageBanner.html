@@ -1,0 +1,12 @@
+<template>
+    <template lwc:if={isVisible}>
+        <div class={containerClass} role="alert" data-id="banner">
+            <span class="message" data-id="message">{message}</span>
+            <template lwc:if={dismissible}>
+                <button type="button" class="dismiss" data-id="dismiss" onclick={handleDismiss}>
+                    {dismissLabel}
+                </button>
+            </template>
+        </div>
+    </template>
+</template>

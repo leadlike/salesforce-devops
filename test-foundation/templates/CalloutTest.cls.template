@@ -1,0 +1,56 @@
+// TEMPLATE - not deployable. Copy next to the class that performs the callout, adapt, execute.
+@IsTest
+private class <<CalloutClass>>Test {
+    private static HttpMockRouter mock;
+
+    private static void arrange(List<HttpMockRouter.MockResponse> responses) {
+        mock = new HttpMockRouter();
+        mock.route('POST', '<<endpoint fragment>>', responses);
+        Test.setMock(HttpCalloutMock.class, mock);
+    }
+
+    @IsTest
+    static void requestHonorsTheContract() {
+        arrange(new List<HttpMockRouter.MockResponse>{ HttpMockRouter.json(200, new Map<String, Object>{ '<<key>>' => '<<value>>' }) });
+
+        Test.startTest();
+        // new <<CalloutClass>>().<<method>>(<<args>>);
+        Test.stopTest();
+
+        HttpMockRouter.RecordedCall sent = mock.callsTo('POST', '<<endpoint fragment>>')[0];
+        // Assert method, endpoint, headers (auth header present, never its value) and body shape:
+        // Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(sent.body);
+        // Assert.areEqual(<<expected>>, body.get('<<field>>'));
+        mock.assertNoUnmatched();
+    }
+
+    @IsTest
+    static void successResponseIsHandled() { /* assert the state your code persists or returns */ }
+
+    @IsTest
+    static void httpErrorsAreHandled() {
+        // Repeat for 400 (caller bug: no retry), 401/403, 404, 429, 500, 503 as the code distinguishes them.
+        arrange(new List<HttpMockRouter.MockResponse>{ HttpMockRouter.httpError(500) });
+    }
+
+    @IsTest
+    static void malformedBodyDoesNotCrashTheCaller() {
+        arrange(new List<HttpMockRouter.MockResponse>{ HttpMockRouter.malformedJson(200) });
+    }
+
+    @IsTest
+    static void networkFailureIsHandled() {
+        arrange(new List<HttpMockRouter.MockResponse>{ HttpMockRouter.calloutException('Read timed out') });
+    }
+
+    @IsTest
+    static void retryStopsAfterTheConfiguredAttempts() {
+        arrange(new List<HttpMockRouter.MockResponse>{ HttpMockRouter.httpError(503), HttpMockRouter.httpError(503), HttpMockRouter.json(200, 'ok') });
+        // Run, then Assert.areEqual(<<expected attempts>>, mock.callsTo('POST', '<<endpoint fragment>>').size());
+    }
+
+    @IsTest
+    static void idempotencyKeyIsStableAcrossRetries() {
+        // Compare the key in mock.callsTo(...)[0].body and [1].body: they must be identical.
+    }
+}

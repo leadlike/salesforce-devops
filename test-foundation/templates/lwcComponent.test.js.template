@@ -1,0 +1,35 @@
+// TEMPLATE - not deployable. Place in <component>/__tests__/<component>.test.js
+import { createElement } from 'lwc';
+import <<ComponentClass>> from 'c/<<componentName>>';
+// import getData from '@salesforce/apex/<<Class>>.<<method>>';
+// jest.mock('@salesforce/apex/<<Class>>.<<method>>', () => ({ default: jest.fn() }), { virtual: true });
+
+const flushPromises = () => Promise.resolve();
+
+describe('c-<<component-name>>', () => {
+    afterEach(() => {
+        while (document.body.firstChild) {
+            document.body.removeChild(document.body.firstChild);
+        }
+        jest.clearAllMocks();
+    });
+
+    it('renders the initial state', async () => {
+        const element = createElement('c-<<component-name>>', { is: <<ComponentClass>> });
+        document.body.appendChild(element);
+        await flushPromises();
+        // expect(element.shadowRoot.querySelector('<<selector>>')).not.toBeNull();
+    });
+
+    it('reacts to a user interaction', async () => {
+        // click a button, then assert the DOM change or the dispatched CustomEvent.
+    });
+
+    it('renders data returned by Apex', async () => {
+        // getData.mockResolvedValue([...]);
+    });
+
+    it('renders an error state when Apex rejects', async () => {
+        // getData.mockRejectedValue({ body: { message: 'boom' } });
+    });
+});

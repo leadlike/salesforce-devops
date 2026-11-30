@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# TEMPLATE - not executed by anything in this repository.
+#
+# Passing the gate in the Test Driven sandbox does NOT validate a deployment into another org.
+# Coverage, test results and metadata dependencies are evaluated per org, so the target has to be
+# validated on its own. Run this only against an org you are authorized to validate, after reviewing it.
+set -euo pipefail
+
+: "${TARGET_ORG_ALIAS:?set the alias of the TARGET org}"
+: "${EXPECTED_TARGET_ORG_ID:?set the Org Id you expect the alias to resolve to}"
+
+# 1. Identity check: the alias is never trusted by itself.
+resolved="$(sf org display --target-org "$TARGET_ORG_ALIAS" --json | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).result.id))')"
+if [ "${resolved:0:15}" != "${EXPECTED_TARGET_ORG_ID:0:15}" ]; then
+  echo "Refusing: alias $TARGET_ORG_ALIAS resolves to $resolved, expected $EXPECTED_TARGET_ORG_ID" >&2
+  exit 128
+fi
+
+# 2. Validation only (a dry run: nothing is deployed). RunLocalTests runs every local test in the TARGET org,
+#    including tests added after this script was written, so no suite has to be rebuilt.
+sf project deploy validate \
+  --source-dir force-app \
+  --target-org "$TARGET_ORG_ALIAS" \
+  --test-level RunLocalTests \
+  --wait 60 \
+  --results-dir test-results/target-validation \
+  --junit \
+  --json
+
+# Alternative for a narrow change, when you accept to name the tests yourself:
+#   --test-level RunSpecifiedTests --tests ClassATest --tests ClassBTest
+# In production, RunSpecifiedTests still requires each deployed Apex class and trigger to reach at least
+# 75% coverage from the specified tests; a gap fails the validation.
+
+# 3. A successful validation can later be promoted without re-running tests (job id printed above):
+#   sf project deploy quick --job-id <validatedJobId> --target-org "$TARGET_ORG_ALIAS"
+# Quick deploy has its own validity window and rules; check the current documentation before relying on it.

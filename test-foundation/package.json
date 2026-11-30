@@ -1,0 +1,22 @@
+{
+  "name": "test-foundation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reusable Salesforce testing foundation: helpers, governance and deployment gate. Draft, not released.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:scripts": "node --test \"scripts/test/*.test.mjs\"",
+    "test:unit": "sfdx-lwc-jest -- --ci",
+    "discover": "node scripts/discover-tests.mjs",
+    "suite": "node scripts/build-suite.mjs",
+    "governance": "node scripts/governance-report.mjs",
+    "gate": "node scripts/run-gate.mjs",
+    "check:apex": "node scripts/check-apex-syntax.cjs"
+  },
+  "devDependencies": {
+    "@salesforce/sfdx-lwc-jest": "^7.0.0",
+    "@apexdevtools/apex-parser": "^5.3.0"
+  }
+}

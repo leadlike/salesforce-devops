@@ -1,0 +1,4 @@
+{
+  "_comment": "Reviewed exceptions only. Each needs check, reason, owner, expires (YYYY-MM-DD). Expired entries stop suppressing and are reported.",
+  "exceptions": []
+}

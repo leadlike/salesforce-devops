@@ -1,0 +1,4 @@
+{
+  "_comment": "Copy to config/gate.local.json (git-ignored). Never commit real Org Ids.",
+  "expectedOrgId": "00D000000000000"
+}

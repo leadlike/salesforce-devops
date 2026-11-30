@@ -1,0 +1,11 @@
+{
+  "suiteName": "ProdDeploymentGate",
+  "suiteFile": "force-app/main/default/testSuites/ProdDeploymentGate.testSuite-meta.xml",
+  "testNamePatterns": ["Test$", "_Test$", "Tests$"],
+  "excludeClassPatterns": [],
+  "coverageTarget": 85,
+  "flowTestSupportedTriggerTypes": ["RecordBeforeSave", "RecordAfterSave"],
+  "codeAnalyzerSeverityThreshold": 2,
+  "testWaitMinutes": 30,
+  "requireExpectedOrgId": true
+}

@@ -1,0 +1,60 @@
+// TEMPLATE - not deployable. Copy next to <<TriggerName>>, rename to <<TriggerName>>Test, adapt, execute.
+@IsTest
+private class <<TriggerName>>Test {
+    // Business fields the org requires on <<Object>> go here, never inside the helper.
+    private static final Map<String, Object> REQUIRED = new Map<String, Object>{
+        // 'Custom_Required__c' => 'value {n}'
+    };
+
+    @TestSetup
+    static void makeData() {
+        // Shared, read-only fixtures only. Tests that mutate data build their own.
+    }
+
+    @IsTest
+    static void insertAppliesTheExpectedOutcome() {
+        List<<<Object>>> records = TestDataFactory.<<factoryMethod>>(1, REQUIRED, false);
+
+        Test.startTest();
+        insert records;
+        Test.stopTest();
+
+        // Assert the BUSINESS result (field set, child created, status changed), not that "no exception happened".
+        // <<Object>> saved = [SELECT <<Field>> FROM <<Object>> WHERE Id = :records[0].Id];
+        // Assert.areEqual(<<expected>>, saved.<<Field>>);
+    }
+
+    @IsTest
+    static void updateReactsOnlyToTheFieldsItWatches() {
+        // Insert, change an UNRELATED field, update, and assert the trigger did nothing (no side effect).
+    }
+
+    @IsTest
+    static void deleteAndUndeleteAreHandledWhenTheTriggerListensToThem() {
+        // Remove this test if the trigger does not declare before/after delete or undelete.
+    }
+
+    @IsTest
+    static void invalidDataIsRejectedWithTheExpectedError() {
+        // Negative case: Database.insert(records, false) and assert on getErrors()[0].getMessage().
+    }
+
+    @IsTest
+    static void recursionDoesNotReprocessTheSameRecord() {
+        // If the trigger updates records of its own object, assert it is processed once (count side effects).
+    }
+
+    @IsTest
+    static void twoHundredRecordsStayWithinTheBudget() {
+        List<<<Object>>> records = TestDataFactory.<<factoryMethod>>(200, REQUIRED, false);
+
+        Test.startTest();
+        BulkAssert.Snapshot before = BulkAssert.snapshot();
+        insert records;
+        BulkAssert.assertWithin(before, new BulkAssert.Budget().maxQueries(<<n>>).maxDmlStatements(<<n>>));
+        Test.stopTest();
+
+        // And the outcome must hold for ALL 200, not only the first:
+        // BulkAssert.assertAllFieldEquals([SELECT <<Field>> FROM <<Object>> WHERE Id IN :records], '<<Field>>', <<expected>>);
+    }
+}
