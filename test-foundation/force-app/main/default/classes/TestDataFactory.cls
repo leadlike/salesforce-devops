@@ -5,9 +5,10 @@
  *  - Never relies on existing org data (no SeeAllData, no hard-coded Ids).
  *  - Fields the object itself requires are populated by default, and so is every other field the org
  *    makes mandatory (required custom field, required at the object level) when its type can be
- *    filled safely: text, picklist (first active value), number, date, email, url, phone. Lookups,
- *    validation rules, duplicate rules and record types cannot be guessed: supply those through
- *    `overrides`. Overrides always win over the generated defaults.
+ *    filled safely: text, picklist (first active value), number, date, email, url, phone. A required
+ *    lookup gets a parent record when the records are inserted. Validation rules, duplicate rules and
+ *    record types cannot be guessed: supply those through `overrides`. Overrides always win over the
+ *    generated defaults.
  *  - Overrides are applied to every record. A String value may contain the token {n}, which is
  *    replaced by the 1-based record index so values stay unique inside one batch.
  *  - Records are built in memory unless `doInsert` is true. Insert failures are rethrown as a
@@ -222,12 +223,52 @@ public class TestDataFactory {
 
     private static List<SObject> finish(List<SObject> records, Boolean doInsert) {
         if (doInsert == true) {
+            resolveRequiredLookups(records, 0);
             insertOrExplain(records);
         }
         return records;
     }
 
+    private static final Integer MAX_PARENT_DEPTH = 3;
+
+    /**
+     * Required lookups cannot be generated like a text field: they need a parent record. When the records
+     * are about to be inserted, each unset required lookup gets one shared parent, built and inserted with
+     * the same rules (required fields filled, its own required lookups resolved, up to 3 levels).
+     * A lookup to User gets the running user. A lookup that cannot be resolved is left unset, so the insert
+     * error names it and the test supplies it through overrides.
+     */
+    private static void resolveRequiredLookups(List<SObject> records, Integer depth) {
+        if (records.isEmpty() || depth >= MAX_PARENT_DEPTH) {
+            return;
+        }
+        Schema.SObjectType recordType = records[0].getSObjectType();
+        for (Schema.SObjectField field : requiredFields(recordType)) {
+            Schema.DescribeFieldResult describe = field.getDescribe();
+            if (describe.getType() != Schema.DisplayType.REFERENCE || records[0].get(field) != null) {
+                continue;
+            }
+            List<Schema.SObjectType> targets = describe.getReferenceTo();
+            Id parentId = null;
+            if (targets.size() == 1 && targets[0] == User.SObjectType) {
+                parentId = UserInfo.getUserId();
+            } else if (targets.size() == 1 && targets[0] != recordType) {
+                SObject parent = fillRequiredFields(targets[0].newSObject());
+                List<SObject> parents = new List<SObject>{ parent };
+                resolveRequiredLookups(parents, depth + 1);
+                insertOrExplain(parents);
+                parentId = parent.Id;
+            }
+            if (parentId != null) {
+                for (SObject record : records) {
+                    record.put(field, parentId);
+                }
+            }
+        }
+    }
+
     private static void insertOrExplain(List<SObject> records) {
+        String typeName = records.isEmpty() ? 'records' : String.valueOf(records[0].getSObjectType());
         List<Database.SaveResult> results = Database.insert(records, false);
         List<String> failures = new List<String>();
         for (Integer i = 0; i < results.size(); i++) {
@@ -237,7 +278,7 @@ public class TestDataFactory {
         }
         if (!failures.isEmpty()) {
             throw new TestDataException(
-                'Insert of ' + records.getSObjectType() + ' failed. This is an org constraint (validation rule, required field, '
+                'Insert of ' + typeName + ' failed. This is an org constraint (validation rule, required field, '
                     + 'duplicate rule, trigger): supply the missing values through overrides. ' + String.join(failures, ' | ')
             );
         }
