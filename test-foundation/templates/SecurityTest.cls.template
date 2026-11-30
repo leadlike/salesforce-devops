@@ -1,0 +1,41 @@
+// TEMPLATE - not deployable. Proves that <<ServiceClass>> ENFORCES security; System.runAs alone does not.
+@IsTest
+private class <<ServiceClass>>SecurityTest {
+    @IsTest
+    static void userWithoutAccessIsDenied() {
+        // A user who really lacks the permission: a profile with no access, or no permission set granting it.
+        User limited = TestUserFactory.createUser(TestUserFactory.anyStandardProfileName(), null);
+        <<Object>> record = (<<Object>>) TestDataFactory.<<factoryMethod>>(1, null, true)[0];
+
+        Boolean denied = false;
+        System.runAs(limited) {
+            try {
+                new <<ServiceClass>>().<<method>>(record.Id);
+            } catch (Exception e) {
+                // Assert the SPECIFIC exception your code raises (NoAccessException, a custom one, ...)
+                denied = true;
+            }
+        }
+        Assert.isTrue(denied, 'The service must refuse a user without access.');
+    }
+
+    @IsTest
+    static void userWithThePermissionSetIsAllowed() {
+        User allowed = TestUserFactory.createUser(TestUserFactory.anyStandardProfileName(), new Set<String>{ '<<Permission_Set_API_Name>>' });
+        // Run as `allowed` and assert the operation succeeded AND its result is correct.
+    }
+
+    @IsTest
+    static void fieldLevelSecurityIsEnforcedOnReadAndWrite() {
+        // Code must use WITH USER_MODE / Security.stripInaccessible / AccessLevel.USER_MODE.
+        // SecurityAssert.assertFieldPermissions(user, <<Object>>.<<Field>>, <<read>>, <<edit>>);
+        // Then call the service as that user and assert the protected field is absent / unchanged.
+    }
+
+    @IsTest
+    static void sharingHidesRecordsTheUserMustNotSee() {
+        // Create records owned by another user, then:
+        // SecurityAssert.assertVisibleRecordIds(user, '<<Object>>', allIds, expectedVisibleIds);
+        // Also assert the service itself (not only a raw query) returns only the expected records.
+    }
+}

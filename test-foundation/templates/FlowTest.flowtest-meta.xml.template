@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEMPLATE - not deployable. Native Flow Test skeleton. Create the real one in Flow Builder
+  (Test button on the flow) and retrieve it with `sf project retrieve start --metadata FlowTest:<<Name>>`.
+  The element names below illustrate the shape; do not hand-write it for a flow type that the
+  current release does not support. Check "Flow Tests" in the current Salesforce Help first.
+-->
+<FlowTest xmlns="http://soap.sforce.com/2006/04/metadata">
+    <flowApiName><<FlowApiName>></flowApiName>
+    <label><<Test label></label>
+    <testPoints>
+        <elementApiName>Start</elementApiName>
+        <parameters>
+            <leftValueReference>$Record</leftValueReference>
+            <type>InputTriggeringRecordInitial</type>
+            <value><!-- field values of the triggering record --></value>
+        </parameters>
+    </testPoints>
+    <testPoints>
+        <elementApiName>Finish</elementApiName>
+        <assertions>
+            <errorMessage><<What went wrong if this assertion fails>></errorMessage>
+            <expression>
+                <leftValueReference>$Record.<<Field>></leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue><<expected>></stringValue></rightValue>
+            </expression>
+        </assertions>
+    </testPoints>
+</FlowTest>

@@ -90,7 +90,9 @@ Each chapter reports independent kinds of verification instead of one label. Cha
 | Actual SSO login verification | Not applicable | **Not yet verified.** No user has signed in through an identity provider | None |
 | Post-refresh recovery | Not applicable | **Not yet verified.** No sandbox has been refreshed and recovered | None |
 
-Both chapters therefore stay at `local-tested`. Reconciliation compares approved Federation IDs with a snapshot of users. It is **not** SSO validation.
+Both chapters therefore stay at `local-tested`.
+
+Separately, [`test-foundation/`](test-foundation/README.md) holds a reusable Apex/LWC test foundation and a `sf` CLI deployment gate. Its Node scripts (39 tests) and LWC Jest (7 tests) pass locally; its Apex classes only pass a syntax parse and Code Analyzer and have **not been compiled or run in any org**. See its [inventory](test-foundation/docs/INVENTORY.md). Reconciliation compares approved Federation IDs with a snapshot of users. It is **not** SSO validation.
 
 ## When not to build this yourself
 

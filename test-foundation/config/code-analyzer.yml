@@ -1,0 +1,4 @@
+# Salesforce Code Analyzer configuration. Rule overrides belong here, with a comment saying why.
+# Inline suppressions in Apex use // NOPMD and must carry a justification in the same comment.
+log_level: 3
+rules: {}

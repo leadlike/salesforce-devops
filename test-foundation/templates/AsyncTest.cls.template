@@ -1,0 +1,43 @@
+// TEMPLATE - not deployable. See AsyncTestSupport for the platform limits behind each pattern.
+@IsTest
+private class <<AsyncClass>>Test {
+    @IsTest
+    static void queueableProducesTheOutcome() {
+        // data setup ...
+        AsyncApexJob job = AsyncTestSupport.runQueueable(new <<QueueableClass>>(<<args>>));
+        AsyncTestSupport.assertCompleted(job);
+        // Assert the business outcome in the database.
+        // CHAINED jobs: do not try to run the chain. Test each link by calling its logic directly.
+    }
+
+    @IsTest
+    static void queueableFailureIsHandled() {
+        // Make the work fail (bad data / mock a 500) and assert your error handling (log record, retry flag).
+    }
+
+    @IsTest
+    static void batchProcessesTheWholeChunk() {
+        // seed N <= scope records
+        AsyncApexJob job = AsyncTestSupport.executeBatch(new <<BatchClass>>(), 200, <<N>>);
+        AsyncTestSupport.assertCompleted(job);
+        // Assert on ALL N records. In a test only one execute() chunk runs; for more, test the chunk logic directly.
+    }
+
+    @IsTest
+    static void batchFinishRunsFollowUpWork() {
+        // finish() is called once after the chunk; assert its effect (e.g., a summary record or a chained job request).
+    }
+
+    @IsTest
+    static void scheduleIsRegistered() {
+        CronTrigger trigger = AsyncTestSupport.registerSchedule('<<UniqueName>>', '<<cron>>', new <<SchedulableClass>>());
+        Assert.areEqual('WAITING', trigger.State);
+    }
+
+    @IsTest
+    static void scheduledLogicDoesTheWork() {
+        // seed ...
+        AsyncTestSupport.executeDirectly(new <<SchedulableClass>>());
+        // assert outcome
+    }
+}
