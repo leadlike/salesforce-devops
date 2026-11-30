@@ -177,17 +177,18 @@ public class HttpMockRouter implements HttpCalloutMock {
         return entry.bodyContains == null || (call.body != null && call.body.contains(entry.bodyContains));
     }
 
-    private static Boolean endpointMatches(String pattern, String endpoint) {
-        if (pattern == null) {
+    private static Boolean endpointMatches(String endpointPattern, String endpoint) {
+        if (endpointPattern == null) {
             return true;
         }
         if (endpoint == null) {
             return false;
         }
-        if (pattern.startsWith('regex:')) {
-            return Pattern.compile(pattern.substringAfter('regex:')).matcher(endpoint).find();
+        if (endpointPattern.startsWith('regex:')) {
+            // The parameter must not be named "pattern": Apex is case-insensitive and it would hide System.Pattern.
+            return Pattern.compile(endpointPattern.substringAfter('regex:')).matcher(endpoint).find();
         }
-        return endpoint.contains(pattern);
+        return endpoint.contains(endpointPattern);
     }
 
     private static String statusText(Integer code) {
