@@ -54,7 +54,7 @@ Code Analyzer findings of severity 3 and 4 were reviewed; what remains is mostly
 | Queueable failure behavior | Whether the platform rethrows at `Test.stopTest()` or records a failed job. The test accepts either |
 | `RunLocalTests` and `RunSpecifiedTests` paths of the gate | Only `--mode suite` was run against an org |
 | `sf project deploy validate` against another org | Never run; the template is not executed |
-| CI workflow `test-foundation-tests.yml` | Exists, has not run on GitHub |
+| CI workflow `test-foundation-tests.yml` | Runs the offline checks only (Node tests, Apex syntax parse, Jest) on one runner. Last run on this branch: success. It never touches an org |
 
 ## Templates (not executable)
 
