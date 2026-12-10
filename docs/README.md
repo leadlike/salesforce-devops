@@ -32,5 +32,6 @@ Chapter 14 is read-only, tested offline against a fake Salesforce CLI, and does 
 - [SSO audit workflow](sso-audit-workflow.md): how the audit is run and read. `local-tested`.
 - [SSO continuity architecture](sso-continuity-architecture.md): the ten planned modules. Mostly design.
 - [Post-refresh recovery architecture](sso-post-refresh-recovery-architecture.md): design only; no code modifies Salesforce.
+- [SSO in scratch orgs and certificate handling](sso-scratch-orgs-and-certificates.md): design only; decisions and an explicit configuration-to-org binding.
 
 Chapters and targets may change as evidence is gathered.
