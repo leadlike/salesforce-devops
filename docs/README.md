@@ -21,7 +21,7 @@ Each chapter is a verifiable engineering pattern with five elements: a problem s
 | IV. Identity and continuity | 13. SSO with an enterprise identity provider | concept | v0.3 |
 | | 14. [SSO audit and Federation ID reconciliation](14-sso-audit-federation-id-reconciliation.md) | local-tested | v0.3 |
 | | 15. Configuration backup and drift detection | concept | v0.3 |
-| | 16. Post-refresh recovery runbook | concept | v0.3 |
+| | 16. [Post-refresh recovery runbook](16-post-refresh-recovery-runbook.md) | local-tested, one real run | v0.3 |
 | V. Operations and evidence | 17. Secrets, certificates and audit | concept | v0.1 |
 | | 18. Failure-scenario catalog | concept | v0.4 |
 | | 19. When not to build this yourself | concept | v0.5 |
